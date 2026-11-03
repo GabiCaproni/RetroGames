@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# Node.js / React
+node_modules/
+dist/
+.vite/
+
+# Visual Studio Code
+.vscode/
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
