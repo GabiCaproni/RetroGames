@@ -4,9 +4,10 @@ namespace RetroGames.Repository.Repository;
 
 public interface IJogoRepository
 {
-    Task<List<Jogo>> ListarAsync(
+    Task<(List<Jogo> Jogos, int Total)> ListarAsync(
         string? busca,
         int? idPlataforma,
+        List<int>? ids,
         bool incluirInativos,
         int pagina,
         int tamanhoPagina);

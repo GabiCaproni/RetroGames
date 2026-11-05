@@ -10,15 +10,50 @@ public class JogoRepository : RepositoryBase, IJogoRepository
     {
     }
 
-    // Lista jogos com busca, filtro por plataforma e paginação.
-    public async Task<List<Jogo>> ListarAsync(
+    // Lista os jogos com filtros, paginação e total de registros encontrados.
+    public async Task<(List<Jogo> Jogos, int Total)> ListarAsync(
         string? busca,
         int? idPlataforma,
+        List<int>? ids,
         bool incluirInativos,
         int pagina,
         int tamanhoPagina)
     {
-        const string sql = """
+        string filtroIds = string.Empty;
+
+        if (ids is not null)
+        {
+            if (ids.Count == 0)
+            {
+                filtroIds = " AND 1 = 0";
+            }
+            else
+            {
+                var parametrosIds = new List<string>();
+
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    parametrosIds.Add($"@id{i}");
+                }
+
+                filtroIds = $" AND co_seq_jogo IN ({string.Join(", ", parametrosIds)})";
+            }
+        }
+
+        const string filtros = """
+            WHERE (@busca IS NULL OR no_jogo LIKE CONCAT('%', @busca, '%'))
+              AND (@idPlataforma IS NULL OR co_plataforma = @idPlataforma)
+              AND (@incluirInativos = TRUE OR st_ativo = TRUE)
+            """;
+
+        string sqlContagem = $"""
+            SELECT COUNT(*)
+            FROM tb_jogo
+            {filtros}
+            {filtroIds};
+            """;
+
+        string sqlLista = $"""
             SELECT co_seq_jogo,
                    no_jogo,
                    ds_jogo,
@@ -30,9 +65,8 @@ public class JogoRepository : RepositoryBase, IJogoRepository
                    co_plataforma,
                    co_condicao_jogo
             FROM tb_jogo
-            WHERE (@busca IS NULL OR no_jogo LIKE CONCAT('%', @busca, '%'))
-              AND (@idPlataforma IS NULL OR co_plataforma = @idPlataforma)
-              AND (@incluirInativos = TRUE OR st_ativo = TRUE)
+            {filtros}
+            {filtroIds}
             ORDER BY no_jogo
             LIMIT @limite OFFSET @deslocamento;
             """;
@@ -40,15 +74,26 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         int deslocamento = (pagina - 1) * tamanhoPagina;
 
         await using var conexao = await AbrirConexaoAsync();
-        await using var comando = CriarComando(conexao, sql);
 
-        AdicionarParametro(comando, "@busca", busca);
-        AdicionarParametro(comando, "@idPlataforma", idPlataforma);
-        AdicionarParametro(comando, "@incluirInativos", incluirInativos);
-        AdicionarParametro(comando, "@limite", tamanhoPagina);
-        AdicionarParametro(comando, "@deslocamento", deslocamento);
+        // Consulta a quantidade total de jogos encontrados.
+        await using var comandoContagem = CriarComando(conexao, sqlContagem);
 
-        await using var leitor = await comando.ExecuteReaderAsync();
+        AdicionarParametrosListagem(
+            comandoContagem, busca, idPlataforma, ids, incluirInativos);
+
+        int total = Convert.ToInt32(
+            await comandoContagem.ExecuteScalarAsync());
+
+        // Consulta somente os jogos da página solicitada.
+        await using var comandoLista = CriarComando(conexao, sqlLista);
+
+        AdicionarParametrosListagem(
+            comandoLista, busca, idPlataforma, ids, incluirInativos);
+
+        AdicionarParametro(comandoLista, "@limite", tamanhoPagina);
+        AdicionarParametro(comandoLista, "@deslocamento", deslocamento);
+
+        await using var leitor = await comandoLista.ExecuteReaderAsync();
 
         var jogos = new List<Jogo>();
 
@@ -57,7 +102,7 @@ public class JogoRepository : RepositoryBase, IJogoRepository
             jogos.Add(MapearJogo(leitor));
         }
 
-        return jogos;
+        return (jogos, total);
     }
 
     // Busca um jogo pelo ID.
@@ -93,7 +138,9 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         return null;
     }
 
-    // Insere um novo jogo e retorna o ID gerado.
+    nal interface IJogoGeneroRepository
+{
+}// Insere um novo jogo e retorna o ID gerado.
     public async Task<int> InserirAsync(Jogo jogo)
     {
         const string sql = """
@@ -172,6 +219,27 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         AdicionarParametro(comando, "@id", id);
 
         return await comando.ExecuteNonQueryAsync();
+    }
+
+    // Adiciona os parâmetros comuns e os IDs à consulta.
+    private void AdicionarParametrosListagem(
+        MySqlCommand comando,
+        string? busca,
+        int? idPlataforma,
+        List<int>? ids,
+        bool incluirInativos)
+    {
+        AdicionarParametro(comando, "@busca", busca);
+        AdicionarParametro(comando, "@idPlataforma", idPlataforma);
+        AdicionarParametro(comando, "@incluirInativos", incluirInativos);
+
+        if (ids is not null)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                AdicionarParametro(comando, $"@id{i}", ids[i]);
+            }
+        }
     }
 
     // Converte uma linha do banco em um objeto Jogo.
