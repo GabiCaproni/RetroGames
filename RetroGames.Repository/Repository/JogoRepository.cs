@@ -137,10 +137,7 @@ public class JogoRepository : RepositoryBase, IJogoRepository
 
         return null;
     }
-
-    nal interface IJogoGeneroRepository
-{
-}// Insere um novo jogo e retorna o ID gerado.
+// Insere um novo jogo e retorna o ID gerado.
     public async Task<int> InserirAsync(Jogo jogo)
     {
         const string sql = """
