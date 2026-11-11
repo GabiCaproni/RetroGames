@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.ApiModels.Constants;
+using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
 
@@ -20,10 +22,14 @@ public class GeneroController : ControllerBase
     {
         var generos = await _generoService.ListarAsync();
 
-        return Ok(new RetroGamesResponseApiModel<object>
+        var dados = generos
+            .Select(genero => genero.ParaResponse())
+            .ToList();
+
+        return Ok(new RetroGamesResponseApiModel<List<ListarGeneroResponseApiModel>>
         {
-            ResponseCode = 0,
-            Data = generos
+            ResponseCode = ResponseCodes.SUCESSO,
+            Data = dados
         });
     }
 }

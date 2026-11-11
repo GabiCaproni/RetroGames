@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.ApiModels.Constants;
+using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
 
@@ -10,8 +12,7 @@ public class CondicaoJogoController : ControllerBase
 {
     private readonly ICondicaoJogoService _condicaoJogoService;
 
-    public CondicaoJogoController(
-        ICondicaoJogoService condicaoJogoService)
+    public CondicaoJogoController(ICondicaoJogoService condicaoJogoService)
     {
         _condicaoJogoService = condicaoJogoService;
     }
@@ -21,10 +22,14 @@ public class CondicaoJogoController : ControllerBase
     {
         var condicoes = await _condicaoJogoService.ListarAsync();
 
-        return Ok(new RetroGamesResponseApiModel<object>
+        var dados = condicoes
+            .Select(condicao => condicao.ParaResponse())
+            .ToList();
+
+        return Ok(new RetroGamesResponseApiModel<List<ListarCondicaoJogoResponseApiModel>>
         {
-            ResponseCode = 0,
-            Data = condicoes
+            ResponseCode = ResponseCodes.SUCESSO,
+            Data = dados
         });
     }
 }
