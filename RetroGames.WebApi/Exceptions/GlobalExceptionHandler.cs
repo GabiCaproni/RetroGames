@@ -27,12 +27,14 @@ public class GlobalExceptionHandler : IExceptionHandler
         if (exception is BusinessRuleException erroNegocio)
         {
             codigo = erroNegocio.Erro.Code;
-            mensagem = erroNegocio.Erro.DefaultMessage;
+            mensagem = erroNegocio.Message;
             status = (int)erroNegocio.Erro.Status;
         }
         else
         {
-            _logger.LogError(exception, "Ocorreu um erro inesperado.");
+            _logger.LogError(
+                exception,
+                "Ocorreu um erro inesperado.");
 
             codigo = ResponseCodes.ERRO;
             mensagem = "Ocorreu um erro inesperado.";
@@ -42,10 +44,10 @@ public class GlobalExceptionHandler : IExceptionHandler
         httpContext.Response.StatusCode = status;
 
         var resposta = new RetroGamesResponseApiModel<object>
-{
-    ResponseCode = codigo,
-    ErrorMessage = mensagem
-};
+        {
+            ResponseCode = codigo,
+            ErrorMessage = mensagem
+        };
 
         await httpContext.Response.WriteAsJsonAsync(
             resposta,

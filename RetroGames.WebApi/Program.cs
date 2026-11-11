@@ -1,5 +1,4 @@
 using DotNetEnv;
-using MySqlConnector;
 using RetroGames.WebApi.Exceptions;
 using RetroGames.WebApi.Configuration;
 
@@ -18,13 +17,6 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Verifique se a variável ConnectionStrings__Default está configurada no arquivo .env.");
 }
 
-// Verifica os dados da conexão sem exibir a senha
-var configuracaoMySql = new MySqlConnectionStringBuilder(connectionString);
-
-Console.WriteLine($"MySQL Server: {configuracaoMySql.Server}");
-Console.WriteLine($"MySQL User: {configuracaoMySql.UserID}");
-Console.WriteLine($"MySQL Database: {configuracaoMySql.Database}");
-
 // Registra Repositories e Services
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
@@ -35,11 +27,12 @@ builder.Services.AddOpenApi();
 
 // Registra o tratamento global de exceções
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-// Configuração necessária para usar o GlobalExceptionHandler
-app.UseExceptionHandler(opcoes => { });
+// Configura o tratamento global de exceções
+app.UseExceptionHandler();
 
 // Configura o Swagger em ambiente de desenvolvimento
 if (app.Environment.IsDevelopment())
