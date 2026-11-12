@@ -1,6 +1,6 @@
 using RetroGames.WebApi.ApiModels;
 using RetroGames.Services.ServiceModel;
-
+//pego o modelo de entidade do jogo e mapeio para o modelo de resposta da API, que é o que o cliente vai receber
 namespace RetroGames.WebApi.Mappers;
 
 public static class JogoMapper

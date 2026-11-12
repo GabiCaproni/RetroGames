@@ -1,3 +1,6 @@
+//toda configuração do projeto está aqui, incluindo a configuração do swagger,
+// injeção de dependência, tratamento global de exceções e carregamento das variáveis 
+// de ambiente do arquivo .env, é onde statarta o projeto
 using DotNetEnv;
 using RetroGames.WebApi.Exceptions;
 using RetroGames.WebApi.Configuration;

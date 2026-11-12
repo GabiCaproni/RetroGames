@@ -1,5 +1,5 @@
 namespace RetroGames.WebApi.ApiModels;
-
+//modelo de resposta da listagem de jogos, utilizado na API para o cliente
 public class ListarJogoResponseApiModel
 {
     public int Id { get; set; }

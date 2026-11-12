@@ -18,8 +18,7 @@ public class JogoController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(
-        [FromQuery] ListarJogoRequestApiModel request)
+    public async Task<IActionResult> Listar([FromQuery] ListarJogoRequestApiModel request)
     {
         var parametros = request.ParaParametrosService();
 
