@@ -1,7 +1,13 @@
-//toda configuração do projeto está aqui, incluindo a configuração do swagger,
-// injeção de dependência, tratamento global de exceções e carregamento das variáveis 
-// de ambiente do arquivo .env, é onde statarta o projeto
+// Toda configuração do projeto está aqui, incluindo a configuração do Swagger,
+// injeção de dependência, validação, tratamento global de exceções e carregamento
+// das variáveis de ambiente do arquivo .env.
+
 using DotNetEnv;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using RetroGames.WebApi.ActionFilters;
+using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.ApiModels.Constants;
 using RetroGames.WebApi.Exceptions;
 using RetroGames.WebApi.Configuration;
 
@@ -24,8 +30,27 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
 
-// Registra os Controllers e o OpenAPI
-builder.Services.AddControllers();
+// Registra os validadores do projeto
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+
+// Registra os Controllers e o filtro de validação
+builder.Services.AddControllers(opcoes =>
+{
+    opcoes.Filters.Add<FluentValidationFilter>();
+});
+
+// Configura a resposta para erros de validação do ModelState
+builder.Services.Configure<ApiBehaviorOptions>(opcoes =>
+{
+    opcoes.InvalidModelStateResponseFactory = contexto =>
+        new BadRequestObjectResult(new RetroGamesResponseApiModel
+        {
+            ResponseCode = ResponseCodes.MODEL_STATE_INVALIDO.Code,
+            ErrorMessage = ResponseCodes.MODEL_STATE_INVALIDO.DefaultMessage
+        });
+});
+
+// Registra o OpenAPI
 builder.Services.AddOpenApi();
 
 // Registra o tratamento global de exceções
