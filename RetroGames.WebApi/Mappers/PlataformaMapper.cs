@@ -5,6 +5,21 @@ namespace RetroGames.WebApi.Mappers;
 
 public static class PlataformaMapper
 {
+
+public static Plataforma ParaEntidade(
+    this AlterarPlataformaRequestApiModel request,
+    int id)
+{
+    return new Plataforma
+    {
+        Id = id,
+        Nome = request.Nome,
+        Fabricante = request.Fabricante,
+        AnoLancamento = request.AnoLancamento
+    };
+}
+
+
     public static ListarPlataformaResponseApiModel ParaResponse(
         this Plataforma plataforma)
     {
@@ -16,4 +31,15 @@ public static class PlataformaMapper
             AnoLancamento = plataforma.AnoLancamento
         };
     }
+
+public static Plataforma ParaEntidade(
+    this InserirPlataformaRequestApiModel request)
+{
+    return new Plataforma
+    {
+        Nome = request.Nome,
+        Fabricante = request.Fabricante,
+        AnoLancamento = request.AnoLancamento
+    };
+}
 }

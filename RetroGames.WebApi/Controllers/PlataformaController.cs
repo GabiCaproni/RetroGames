@@ -1,3 +1,4 @@
+using RetroGames.Model.Model;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
@@ -44,4 +45,51 @@ public class PlataformaController : ControllerBase
             Data = plataforma.ParaResponse()
         });
     }
+[HttpPost]
+public async Task<IActionResult> Inserir(
+    [FromBody] InserirPlataformaRequestApiModel request)
+{
+    var plataforma = request.ParaEntidade();
+
+    var plataformaInserida = await _plataformaService.InserirAsync(
+        plataforma);
+
+    return CreatedAtAction(
+        nameof(ListarPorId),
+        new { id = plataformaInserida.Id },
+        new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>
+        {
+            ResponseCode = ResponseCodes.SUCESSO,
+            Data = plataformaInserida.ParaResponse()
+        });
+}
+
+[HttpPut("{id:int}")]
+public async Task<IActionResult> Alterar(
+    int id,
+    [FromBody] AlterarPlataformaRequestApiModel request)
+{
+    var plataforma = request.ParaEntidade(id);
+
+    var plataformaAlterada = await _plataformaService.AlterarAsync(
+        plataforma);
+
+    return Ok(new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>
+    {
+        ResponseCode = ResponseCodes.SUCESSO,
+        Data = plataformaAlterada.ParaResponse()
+    });
+}
+
+[HttpDelete("{id:int}")]
+public async Task<IActionResult> Excluir(int id)
+{
+    await _plataformaService.ExcluirAsync(id);
+
+    return Ok(new RetroGamesResponseApiModel
+    {
+        ResponseCode = ResponseCodes.SUCESSO
+    });
+}
+
 }
