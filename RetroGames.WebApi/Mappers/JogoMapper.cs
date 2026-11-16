@@ -1,10 +1,46 @@
 using RetroGames.WebApi.ApiModels;
+using RetroGames.Model.Model;
 using RetroGames.Services.ServiceModel;
-//pego o modelo de entidade do jogo e mapeio para o modelo de resposta da API, que é o que o cliente vai receber
+
 namespace RetroGames.WebApi.Mappers;
 
 public static class JogoMapper
 {
+    // Converte os dados de cadastro da API para a entidade Jogo.
+    public static Jogo ParaEntidade(
+        this InserirJogoRequestApiModel request)
+    {
+        return new Jogo
+        {
+            Nome = request.Nome,
+            Descricao = request.Descricao,
+            AnoLancamento = request.AnoLancamento,
+            Preco = request.Preco,
+            Estoque = request.Estoque,
+            IdPlataforma = request.IdPlataforma,
+            IdCondicaoJogo = request.IdCondicaoJogo
+        };
+    }
+
+    // Converte os dados de alteração da API para a entidade Jogo.
+    public static Jogo ParaEntidade(
+        this AlterarJogoRequestApiModel request,
+        int id)
+    {
+        return new Jogo
+        {
+            Id = id,
+            Nome = request.Nome,
+            Descricao = request.Descricao,
+            AnoLancamento = request.AnoLancamento,
+            Preco = request.Preco,
+            Estoque = request.Estoque,
+            IdPlataforma = request.IdPlataforma,
+            IdCondicaoJogo = request.IdCondicaoJogo
+        };
+    }
+
+    // Converte os parâmetros da API para os parâmetros do Service.
     public static (
         string? Busca,
         int? IdPlataforma,
@@ -22,6 +58,7 @@ public static class JogoMapper
         );
     }
 
+    // Converte os dados do jogo para a resposta de listagem.
     public static ListarJogoResponseApiModel ParaListarResponse(
         this JogoDetalheServiceModel detalhe)
     {
@@ -41,6 +78,7 @@ public static class JogoMapper
         };
     }
 
+    // Converte os dados do jogo para a resposta de detalhes.
     public static ListarPorIdJogoResponseApiModel ParaDetalheResponse(
         this JogoDetalheServiceModel detalhe)
     {
