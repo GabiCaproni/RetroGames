@@ -9,10 +9,14 @@ namespace RetroGames.Services.Service;
 public class JogoService : IJogoService
 {
     private readonly IRepositorySet _repository;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
-    public JogoService(IRepositorySet repository)
+    public JogoService(
+        IRepositorySet repository,
+        IUsuarioAtualService usuarioAtual)
     {
         _repository = repository;
+        _usuarioAtual = usuarioAtual;
     }
 
     // Lista os jogos aplicando filtros e montando seus detalhes.
@@ -24,6 +28,9 @@ public class JogoService : IJogoService
         int pagina,
         int tamanhoPagina)
     {
+        // RN04: só o administrador enxerga jogos inativos.
+        bool podeVerInativos = incluirInativos && _usuarioAtual.EhAdministrador;
+
         var associacoes = await _repository.JogoGenero.ListarTodosAsync();
 
         List<int>? idsJogos = null;
@@ -41,7 +48,7 @@ public class JogoService : IJogoService
             busca,
             idPlataforma,
             idsJogos,
-            incluirInativos,
+            podeVerInativos,
             pagina,
             tamanhoPagina);
 
@@ -57,7 +64,8 @@ public class JogoService : IJogoService
     {
         var jogo = await _repository.Jogo.BuscarPorIdAsync(id);
 
-        if (jogo == null)
+        // RN04: jogo inativo não existe para quem não é administrador.
+        if (jogo == null || (!jogo.Ativo && !_usuarioAtual.EhAdministrador))
         {
             throw new BusinessRuleException(
                 BusinessErrors.JOGO_NAO_ENCONTRADO);
@@ -74,16 +82,15 @@ public class JogoService : IJogoService
 
     // Insere um jogo e suas associações com gêneros.
     public async Task<Jogo> InserirAsync(
-    Jogo jogo,
-    List<int> idsGeneros)
+        Jogo jogo,
+        List<int> idsGeneros)
     {
-    ValidarValoresJogo(jogo);
+        ValidarValoresJogo(jogo);
 
-    await ValidarReferenciasAsync(
-        jogo.IdPlataforma,
-        jogo.IdCondicaoJogo,
-        idsGeneros);
-
+        await ValidarReferenciasAsync(
+            jogo.IdPlataforma,
+            jogo.IdCondicaoJogo,
+            idsGeneros);
 
         jogo.Ativo = true;
         jogo.DataCadastro = DateTime.UtcNow;
@@ -119,19 +126,17 @@ public class JogoService : IJogoService
 
     // Altera um jogo e substitui suas associações com gêneros.
     public async Task<Jogo> AlterarAsync(
-    Jogo jogo,
-    List<int> idsGeneros)
+        Jogo jogo,
+        List<int> idsGeneros)
     {
-    ValidarValoresJogo(jogo);
+        ValidarValoresJogo(jogo);
 
-    await BuscarPorIdAsync(jogo.Id);
+        await BuscarPorIdAsync(jogo.Id);
 
-    await ValidarReferenciasAsync(
-        jogo.IdPlataforma,
-        jogo.IdCondicaoJogo,
-        idsGeneros);
-
-    // Restante do método continua igual.
+        await ValidarReferenciasAsync(
+            jogo.IdPlataforma,
+            jogo.IdCondicaoJogo,
+            idsGeneros);
 
         var transactionOptions = new TransactionOptions
         {
@@ -197,8 +202,10 @@ public class JogoService : IJogoService
                 BusinessErrors.CONDICAO_NAO_ENCONTRADA);
         }
 
-        if (idsGeneros == null || idsGeneros.Count == 0){
-             throw new BusinessRuleException(BusinessErrors.JOGO_SEM_GENERO);
+        if (idsGeneros == null || idsGeneros.Count == 0)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.JOGO_SEM_GENERO);
         }
 
         var generos = await _repository.Genero.ListarAsync();
@@ -246,25 +253,26 @@ public class JogoService : IJogoService
 
         return detalhes;
     }
+
     // Valida preço, estoque e ano de lançamento.
     private void ValidarValoresJogo(Jogo jogo)
-    {   
-    if (jogo.Preco <= 0)
     {
-        throw new BusinessRuleException(
-            BusinessErrors.PRECO_INVALIDO);
-    }
+        if (jogo.Preco <= 0)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.PRECO_INVALIDO);
+        }
 
-    if (jogo.Estoque < 0)
-    {
-        throw new BusinessRuleException(
-            BusinessErrors.ESTOQUE_INVALIDO);
-    }
+        if (jogo.Estoque < 0)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.ESTOQUE_INVALIDO);
+        }
 
-    if (jogo.AnoLancamento < 1970 || jogo.AnoLancamento > 2100)
-    {
-        throw new BusinessRuleException(
-            BusinessErrors.ANO_LANCAMENTO_INVALIDO);
+        if (jogo.AnoLancamento < 1970 || jogo.AnoLancamento > 2100)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.ANO_LANCAMENTO_INVALIDO);
+        }
     }
-}
 }
