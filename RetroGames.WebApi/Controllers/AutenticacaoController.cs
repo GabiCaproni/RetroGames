@@ -1,10 +1,11 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RetroGames.Model.Constantes;
 using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.ApiModels.Constants;
+using RetroGames.WebApi.Extensions;
 
 namespace RetroGames.WebApi.Controllers;
 
@@ -22,7 +23,7 @@ public class AutenticacaoController : ControllerBase
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(
-        [FromBody] AutenticarRequestApiModel request)
+        [FromBody] LoginRequestApiModel request)
     {
         var usuario = await _autenticacaoService.AutenticarAsync(
             request.Email,
@@ -37,35 +38,46 @@ public class AutenticacaoController : ControllerBase
             });
         }
 
-        var perfil = usuario.IdPerfil == PerfilIds.Administrador
-            ? "Administrador"
-            : "Cliente";
+        await HttpContext.SignInAsync(usuario.ParaClaimsPrincipal());
 
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-            new(ClaimTypes.Name, usuario.Nome),
-            new(ClaimTypes.Email, usuario.Email),
-            new(ClaimTypes.Role, perfil)
-        };
-
-        var identidade = new ClaimsIdentity(
-            claims,
-            "Cookies");
-
-        var principal = new ClaimsPrincipal(identidade);
-
-        await HttpContext.SignInAsync(
-            principal);
-
-        return Ok(new RetroGamesResponseApiModel<UsuarioAutenticadoResponseApiModel>
+        return Ok(new RetroGamesResponseApiModel<UsuarioLogadoResponseApiModel>
         {
             ResponseCode = ResponseCodes.SUCESSO,
-            Data = new UsuarioAutenticadoResponseApiModel
+            Data = new UsuarioLogadoResponseApiModel
             {
                 Id = usuario.Id,
                 Nome = usuario.Nome,
-                Email = usuario.Email
+                Email = usuario.Email,
+                Perfil = usuario.NomePerfil()
+            }
+        });
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync();
+
+        return Ok(new RetroGamesResponseApiModel
+        {
+            ResponseCode = ResponseCodes.SUCESSO
+        });
+    }
+
+    [Authorize]
+    [HttpGet("eu")]
+    public IActionResult Eu()
+    {
+        return Ok(new RetroGamesResponseApiModel<UsuarioLogadoResponseApiModel>
+        {
+            ResponseCode = ResponseCodes.SUCESSO,
+            Data = new UsuarioLogadoResponseApiModel
+            {
+                Id = User.ObterIdUsuario() ?? 0,
+                Nome = User.Identity?.Name ?? string.Empty,
+                Email = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty,
+                Perfil = User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty
             }
         });
     }
