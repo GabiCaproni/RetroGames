@@ -21,6 +21,7 @@ public class AutenticacaoController : ControllerBase
         _autenticacaoService = autenticacaoService;
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequestApiModel request)
@@ -53,7 +54,6 @@ public class AutenticacaoController : ControllerBase
         });
     }
 
-    [Authorize]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
@@ -65,7 +65,6 @@ public class AutenticacaoController : ControllerBase
         });
     }
 
-    [Authorize]
     [HttpGet("eu")]
     public IActionResult Eu()
     {

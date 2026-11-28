@@ -27,13 +27,15 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Verifique se a variável ConnectionStrings__Default está configurada no arquivo .env.");
 }
 
-
 // Registra Repositories e Services
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
 
-// Configura a sessão por cookie e a política de acesso do Administrador.
+// Configura a sessão por cookie.
 builder.Services.AddAutenticacao();
+
+// Configura a política padrão e a política do Administrador.
+builder.Services.AddAutorizacao();
 
 // Registra os validadores do projeto
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
@@ -90,7 +92,7 @@ app.UseExceptionHandler();
 // Configura o Swagger em ambiente de desenvolvimento
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 
     app.UseSwaggerUI(opcoes =>
     {

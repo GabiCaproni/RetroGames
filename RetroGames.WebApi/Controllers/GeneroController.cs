@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
@@ -17,6 +18,7 @@ public class GeneroController : ControllerBase
         _generoService = generoService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Listar()
     {

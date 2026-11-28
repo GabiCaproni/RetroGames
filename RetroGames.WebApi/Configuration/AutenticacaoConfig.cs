@@ -50,23 +50,6 @@ public static class AutenticacaoConfig
                 };
             });
 
-        services.AddAuthorization(opcoes =>
-        {
-            opcoes.AddPolicy(
-                PoliticasAutorizacao.SomenteAdministrador,
-                politica =>
-                {
-                    politica.RequireAuthenticatedUser();
-                    politica.RequireRole("Administrador");
-                });
-        });
-
         return services;
     }
-}
-
-public static class PoliticasAutorizacao
-{
-    public const string SomenteAdministrador =
-        nameof(SomenteAdministrador);
 }

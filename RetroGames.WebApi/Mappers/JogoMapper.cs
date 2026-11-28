@@ -45,6 +45,7 @@ public static class JogoMapper
         string? Busca,
         int? IdPlataforma,
         int? IdGenero,
+        bool IncluirInativos,
         int Pagina,
         int TamanhoPagina
     ) ParaParametrosService(this ListarJogoRequestApiModel request)
@@ -53,6 +54,7 @@ public static class JogoMapper
             request.Busca,
             request.IdPlataforma,
             request.IdGenero,
+            request.IncluirInativos,
             request.Pagina,
             request.TamanhoPagina
         );

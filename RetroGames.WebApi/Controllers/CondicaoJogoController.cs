@@ -3,6 +3,8 @@ using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.ApiModels.Constants;
 using RetroGames.WebApi.Mappers;
+using Microsoft.AspNetCore.Authorization;
+using RetroGames.WebApi.Configuration;
 
 namespace RetroGames.WebApi.Controllers;
 

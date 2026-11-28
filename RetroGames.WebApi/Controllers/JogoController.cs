@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services.Service;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.ApiModels.Constants;
+using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
@@ -17,6 +19,7 @@ public class JogoController : ControllerBase
         _jogoService = jogoService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Listar([FromQuery] ListarJogoRequestApiModel request)
     {
@@ -26,7 +29,7 @@ public class JogoController : ControllerBase
             parametros.Busca,
             parametros.IdPlataforma,
             parametros.IdGenero,
-            false,
+            parametros.IncluirInativos,
             parametros.Pagina,
             parametros.TamanhoPagina);
 
@@ -49,6 +52,7 @@ public class JogoController : ControllerBase
         });
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ListarPorId(int id)
     {
@@ -60,6 +64,8 @@ public class JogoController : ControllerBase
             Data = jogo.ParaDetalheResponse()
         });
     }
+
+    [Authorize(Policy = Politicas.Administrador)]
     [HttpPost]
     public async Task<IActionResult> Inserir(
         [FromBody] InserirJogoRequestApiModel request)
@@ -83,6 +89,7 @@ public class JogoController : ControllerBase
             });
     }
 
+    [Authorize(Policy = Politicas.Administrador)]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Alterar(
         int id,
@@ -103,6 +110,7 @@ public class JogoController : ControllerBase
         });
     }
 
+    [Authorize(Policy = Politicas.Administrador)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Desativar(int id)
     {
@@ -113,5 +121,4 @@ public class JogoController : ControllerBase
             ResponseCode = ResponseCodes.SUCESSO
         });
     }
-
 }
