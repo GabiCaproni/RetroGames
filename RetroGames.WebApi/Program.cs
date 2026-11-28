@@ -10,6 +10,7 @@ using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.ApiModels.Constants;
 using RetroGames.WebApi.Exceptions;
 using RetroGames.WebApi.Configuration;
+using RetroGames.Services.Service;
 
 // Carrega as variáveis de ambiente do arquivo .env
 Env.TraversePath().Load();
@@ -26,9 +27,13 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Verifique se a variável ConnectionStrings__Default está configurada no arquivo .env.");
 }
 
+
 // Registra Repositories e Services
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
+
+// Configura a sessão por cookie e a política de acesso do Administrador.
+builder.Services.AddAutenticacao();
 
 // Registra os validadores do projeto
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
@@ -59,6 +64,26 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+var emailAdmin = app.Configuration["AdminInicial:Email"];
+var senhaAdmin = app.Configuration["AdminInicial:Senha"];
+
+if (string.IsNullOrWhiteSpace(emailAdmin) ||
+    string.IsNullOrWhiteSpace(senhaAdmin))
+{
+    throw new InvalidOperationException(
+        "Configure AdminInicial__Email e AdminInicial__Senha no arquivo .env.");
+}
+
+await using (var escopo = app.Services.CreateAsyncScope())
+{
+    var autenticacaoService =
+        escopo.ServiceProvider.GetRequiredService<IAutenticacaoService>();
+
+    await autenticacaoService.GarantirAdministradorInicialAsync(
+        emailAdmin,
+        senhaAdmin);
+}
+
 // Configura o tratamento global de exceções
 app.UseExceptionHandler();
 
@@ -74,6 +99,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

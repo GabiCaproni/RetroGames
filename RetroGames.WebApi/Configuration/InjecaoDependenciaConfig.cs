@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using RetroGames.Model.Model;
 using RetroGames.Repository.Repository;
 using RetroGames.Services.Service;
 
@@ -20,6 +22,7 @@ public static class InjecaoDependenciaConfig
         services.AddScoped<IJogoGeneroRepository, JogoGeneroRepository>();
         services.AddScoped<IGeneroRepository, GeneroRepository>();
         services.AddScoped<ICondicaoJogoRepository, CondicaoJogoRepository>();
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
         services.AddScoped<IRepositorySet, RepositorySet>();
 
@@ -33,6 +36,8 @@ public static class InjecaoDependenciaConfig
         services.AddScoped<IJogoService, JogoService>();
         services.AddScoped<IGeneroService, GeneroService>();
         services.AddScoped<ICondicaoJogoService, CondicaoJogoService>();
+        services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+        services.AddScoped<IAutenticacaoService, AutenticacaoService>();
 
         return services;
     }
